@@ -69,6 +69,9 @@ def upgrade() -> None:
     op.create_index(op.f('ix_transactions_user_id'), 'transactions', ['user_id'], unique=False)
     # ### end Alembic commands ###
 
+    for table in ('accounts', 'categories', 'transactions', 'budgets'):
+        op.execute(f'ALTER TABLE {table} ENABLE ROW LEVEL SECURITY')
+
 
 def downgrade() -> None:
     """Downgrade schema."""
