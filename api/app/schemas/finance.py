@@ -50,3 +50,16 @@ class MonthlySummary(BaseModel):
     expense_cents: int
     balance_cents: int
     by_category: list[CategorySummary]
+
+class BudgetUpsert(BaseModel):
+    category_id: uuid.UUID
+    month: str = Field(pattern=r'^\d{4}-\d{2}$', description='Ex.: 2026-12')
+    amount_cents: int = Field(ge=0, description='Limite do mês, em centavos')
+
+class BudgetOut(BaseModel):
+    category_id: uuid.UUID
+    category_name: str
+    month: str
+    planned_cents: int 
+    spent_cents: int
+    remaining_cents: int
