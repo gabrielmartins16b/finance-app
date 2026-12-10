@@ -248,7 +248,6 @@ function App() {
         </a>
 
         <div className="menu-grupo">
-          <span className="menu-legenda">MENU</span>
 
           {[
             { nome: "Início", simbolo: "⌂" },
@@ -273,12 +272,30 @@ function App() {
         </div>
 
         <div className="sidebar-rodape">
+          <div className="conta-sidebar">
+            <div className="conta-avatar">
+              {(sessao.user.email?.[0] ?? "U").toUpperCase()}
+            </div>
+
+            <div className="conta-dados">
+              <strong>Minha conta</strong>
+              <span title={sessao.user.email ?? ""}>
+                {sessao.user.email ?? "Usuário"}
+              </span>
+            </div>
+          </div>
+
           <div className="sidebar-nota">
             <span className="nota-linha" />
             <p>Mais clareza para cuidar do seu dinheiro.</p>
           </div>
 
-          <button className="menu-item" onClick={() => setMenuAtivo("Configurações")}>
+          <button
+            className={`menu-item ${
+              menuAtivo === "Configurações" ? "menu-item-ativo" : ""
+            }`}
+            onClick={() => setMenuAtivo("Configurações")}
+          >
             <span className="menu-simbolo" aria-hidden="true">⚙</span>
             Configurações
           </button>

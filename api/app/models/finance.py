@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Date, DateTime, Enum, ForeignKey, Index, String, UniqueConstraint, func
+from sqlalchemy import BigInteger, Date, DateTime, Enum, ForeignKey, Index, String, UniqueConstraint, Integer, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -50,6 +50,7 @@ class Transaction(Base):
     date: Mapped[date] = mapped_column(Date)
     description: Mapped[str] = mapped_column(String(255), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    card_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey('credit_cards.id'), nullable=True)
 
 
 class Budget(Base):
@@ -63,3 +64,35 @@ class Budget(Base):
     category_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("categories.id"))
     month: Mapped[date] = mapped_column(Date)  # sempre dia 1 do mes
     amount_cents: Mapped[int] = mapped_column(BigInteger)
+
+
+class BillStatus(str, enum.Enum):
+    pending = 'pending'
+    paid = 'paid'
+
+
+class CreditCard(Base):
+    __tablename__ = 'credit_cards'
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    limit_cents: Mapped[int] = mapped_column(BigInteger, default=0)
+    closing_day: Mapped[int] = mapped_column(Integer)
+    due_day: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Bill(Base):
+    __tablename__ = 'bills'
+    __table_args__ = (Index('ix_bills_user_due', 'user_id', 'due_date'),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    description: Mapped[str] = mapped_column(String(255))
+    amount_cents: Mapped[int] = mapped_column(BigInteger)
+    due_date: Mapped[date] = mapped_column(Date)
+    status: Mapped[BillStatus] = mapped_column(
+        Enum(BillStatus, name='bill_status'), default=BillStatus.pending
+    )
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
