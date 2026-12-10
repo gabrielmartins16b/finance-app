@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user_id
 from app.core.database import get_db
-from app.models import Transaction
+from app.models import Account, Category, CreditCard, Transaction
 from app.schemas.finance import TransactionCreate, TransactionOut
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
@@ -34,12 +34,37 @@ def list_transactions(
     return db.scalars(stmt).all()
 
 
-@router.post("", response_model=TransactionOut, status_code=201)
+@router.post('', response_model=TransactionOut, status_code=201)
 def create_transaction(
     body: TransactionCreate,
     user_id: uuid.UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ):
+    account = db.scalar(
+        select(Account).where(Account.id == body.account_id, Account.user_id == user_id)
+    )
+    if account is None:
+        raise HTTPException(status_code=404, detail='Conta não encontrada')
+
+    if body.card_id is not None:
+        card = db.scalar(
+            select(CreditCard).where(CreditCard.id == body.card_id, CreditCard.user_id == user_id)
+        )
+        if card is None:
+            raise HTTPException(status_code=404, detail='Cartão não encontrado')
+        if body.type != TransactionType.expense:
+            raise HTTPException(status_code=422, detail='Cartão só aceita despesas')
+
+    if body.category_id is not None:
+        category = db.scalar(
+            select(Category).where(
+                Category.id == body.category_id,
+                or_(Category.user_id.is_(None), Category.user_id == user_id),
+            )
+        )
+        if category is None:
+            raise HTTPException(status_code=404, detail='Categoria não encontrada')
+
     tx = Transaction(user_id=user_id, **body.model_dump())
     db.add(tx)
     db.commit()

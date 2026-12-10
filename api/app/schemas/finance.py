@@ -3,7 +3,7 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.finance import TransactionType
+from app.models.finance import BillStatus, TransactionType
 
 
 class AccountCreate(BaseModel):
@@ -31,6 +31,7 @@ class TransactionCreate(BaseModel):
     amount_cents: int = Field(gt=0, description="Valor em centavos, sempre positivo")
     date: date
     description: str = ""
+    card_id: uuid.UUID | None = None
 
 
 class TransactionOut(TransactionCreate):
@@ -63,3 +64,36 @@ class BudgetOut(BaseModel):
     planned_cents: int 
     spent_cents: int
     remaining_cents: int
+
+class CardCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    limit_cents: int = Field(ge=0, default=0)
+    closing_day: int = Field(ge=1, le=31)
+    due_day: int = Field(ge=1, le=31)
+
+
+class CardOut(CardCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+
+
+class InvoiceOut(BaseModel):
+    card_id: uuid.UUID
+    month: str
+    due_date: date
+    period_start: date
+    period_end: date
+    total_cents: int
+    transactions: list[TransactionOut]
+
+
+class BillCreate(BaseModel):
+    description: str = Field(min_length=1, max_length=255)
+    amount_cents: int = Field(gt=0)
+    due_date: date
+
+
+class BillOut(BillCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: uuid.UUID
+    status: BillStatus
