@@ -5,6 +5,9 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { apiRequest } from "./services/api";
 import Cartoes from "./components/Cartoes";
+import Transacoes from "./components/Transacoes";
+import Contas from "./components/Contas";
+import Categorias from "./components/Categorias";
 import "./App.css";
 
 type CategoriaResumo = {
@@ -454,9 +457,20 @@ function App() {
           </div>
         </header>
 
-        
         {menuAtivo === "Cartões" ? (
           <Cartoes token={sessao.access_token} />
+        ) : menuAtivo === "Transações" ? (
+          <Transacoes
+            token={sessao.access_token}
+            onCreated={carregarDados}
+          />
+        ) : menuAtivo === "Contas" ? (
+          <Contas
+            token={sessao.access_token}
+            onCreated={carregarDados}
+          />
+        ) : menuAtivo === "Categorias" ? (
+          <Categorias token={sessao.access_token} />
         ) : menuAtivo !== "Início" ? (
           <section
             style={{
@@ -482,7 +496,6 @@ function App() {
           </section>
         ) : (
           <>
-        
         <section className="pagina-cabecalho">
           <div>
             <span className="sobretitulo">SEU ESPAÇO FINANCEIRO</span>
