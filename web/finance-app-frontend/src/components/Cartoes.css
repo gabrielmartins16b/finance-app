@@ -1,0 +1,349 @@
+
+.cartoes-pagina {
+  width: 100%;
+  min-width: 0;
+  color: #17243b;
+}
+
+.cartoes-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.cartoes-etiqueta {
+  color: #315deb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.cartoes-cabecalho h1 {
+  margin: 8px 0;
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -1px;
+}
+
+.cartoes-cabecalho p,
+.cartoes-titulo-painel p {
+  margin: 0;
+  color: #596a83;
+  font-size: 14px;
+}
+
+.cartoes-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.cartoes-resumo-item,
+.cartoes-painel {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #dfe6f1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgb(16 39 68 / 4%);
+}
+
+.cartoes-resumo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cartoes-resumo-item span,
+.cartao-detalhes span,
+.cartao-visual-rodape span {
+  color: #596a83;
+  font-size: 13px;
+}
+
+.cartoes-resumo-item strong {
+  font-size: clamp(21px, 2.5vw, 28px);
+  letter-spacing: -0.6px;
+}
+
+.cartoes-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.cartoes-titulo-painel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.cartoes-titulo-painel h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+}
+
+.cartoes-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 17px;
+}
+
+.cartao-item {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dfe6f1;
+  border-radius: 15px;
+}
+
+.cartao-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  min-height: 168px;
+  padding: 19px;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #102744, #315deb);
+}
+
+.cartao-visual-topo,
+.cartao-visual-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cartao-visual-topo {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.cartao-chip {
+  width: 26px;
+  height: 20px;
+  border: 1px solid rgb(255 255 255 / 65%);
+  border-radius: 5px;
+  background: rgb(255 255 255 / 20%);
+}
+
+.cartao-visual > strong {
+  overflow-wrap: anywhere;
+  font-size: 19px;
+}
+
+.cartao-visual-rodape {
+  margin-top: auto;
+  align-items: end;
+}
+
+.cartao-visual-rodape span {
+  color: #dce7ff;
+  font-size: 11px;
+}
+
+.cartao-visual-rodape strong {
+  font-size: 15px;
+  text-align: right;
+}
+
+.cartao-detalhes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 17px 3px;
+}
+
+.cartao-detalhes div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cartao-detalhes strong {
+  font-size: 13px;
+}
+
+.cartoes-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.cartoes-formulario label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #17243b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cartoes-formulario input,
+.cartoes-formulario select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #dfe6f1;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #17243b;
+  font: inherit;
+  font-weight: 400;
+}
+
+.cartoes-formulario input:focus,
+.cartoes-formulario select:focus {
+  border-color: #315deb;
+  box-shadow: 0 0 0 3px rgb(49 93 235 / 12%);
+}
+
+.cartoes-campos-duplos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cartoes-botao-principal,
+.cartoes-botao-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 43px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.cartoes-botao-principal {
+  width: 100%;
+  border: 1px solid #315deb;
+  color: #fff;
+  background: #315deb;
+}
+
+.cartoes-botao-secundario {
+  border: 1px solid #dfe6f1;
+  color: #17243b;
+  background: #fff;
+}
+
+.cartoes-botao-principal:hover,
+.cartoes-botao-secundario:hover {
+  transform: translateY(-1px);
+}
+
+.cartoes-botao-principal:disabled,
+.cartoes-botao-secundario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cartoes-nota {
+  margin: 0;
+  color: #596a83;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.cartoes-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 30px 12px;
+  text-align: center;
+}
+
+.cartoes-icone {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  place-items: center;
+  border-radius: 14px;
+  color: #315deb;
+  background: #edf2ff;
+  font-size: 27px;
+}
+
+.cartoes-vazio p,
+.cartoes-aviso {
+  color: #596a83;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cartoes-mensagem {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cartoes-mensagem-erro {
+  border: 1px solid #f1c4cb;
+  color: #a5283b;
+  background: #fff3f4;
+}
+
+.cartoes-mensagem-sucesso {
+  border: 1px solid #b9e5d3;
+  color: #087f5b;
+  background: #effaf5;
+}
+
+.cartoes-painel-fatura {
+  margin-top: 22px;
+}
+
+.cartoes-fatura-dados {
+  max-width: 100%;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 10px;
+  color: #dce7ff;
+  background: #102744;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1000px) {
+  .cartoes-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .cartoes-cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cartoes-resumo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cartoes-resumo-item,
+  .cartoes-painel {
+    padding: 17px;
+  }
+}

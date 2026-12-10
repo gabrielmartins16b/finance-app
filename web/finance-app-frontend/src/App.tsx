@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 import { apiRequest } from "./services/api";
+import Cartoes from "./components/Cartoes";
 import "./App.css";
 
 type CategoriaResumo = {
@@ -66,6 +67,8 @@ function App() {
   const [sessao, setSessao] = useState<Session | null>(null);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [modoCadastro, setModoCadastro] = useState(false);
+  const [confirmarSenha, setConfirmarSenha] = useState("");
   const [mes, setMes] = useState(obterMesAtual());
   const [resumo, setResumo] = useState<ResumoFinanceiro | null>(null);
   const [transacoes, setTransacoes] = useState<Transacao[]>([]);
@@ -74,6 +77,7 @@ function App() {
   const [mensagem, setMensagem] = useState("");
   const [erroDados, setErroDados] = useState("");
   const [menuAtivo, setMenuAtivo] = useState("Início");
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data, error }) => {
@@ -158,6 +162,46 @@ function App() {
     setCarregando(false);
   }
 
+  async function cadastrar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    setMensagem("");
+
+    if (senha !== confirmarSenha) {
+      setMensagem("As senhas não coincidem.");
+      return;
+    }
+
+    setCarregando(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password: senha,
+      });
+
+      if (error) {
+        setMensagem(
+          "Não foi possível criar a conta. " +
+            "Confira os dados e tente novamente.",
+        );
+        return;
+      }
+
+      if (data.session) {
+        setMensagem("Conta criada com sucesso!");
+      } else {
+        setMensagem(
+          "Cadastro iniciado! Verifique seu e-mail para confirmar a conta, se solicitado.",
+        );
+      }
+    } catch {
+      setMensagem("Ocorreu um erro ao criar sua conta. Tente novamente.");
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+
   async function sair() {
     const { error } = await supabase.auth.signOut();
 
@@ -183,14 +227,27 @@ function App() {
             <span className="marca-simbolo">f.</span>
             <span>finapp</span>
           </a>
-
+          
           <div className="login-texto">
             <span className="sobretitulo">SUAS FINANÇAS, COM CLAREZA</span>
-            <h1>Bom ter você por aqui.</h1>
-            <p>Entre para acompanhar sua vida financeira.</p>
+
+            <h1>
+              {modoCadastro
+                ? "Crie sua conta."
+                : "Bom ter você por aqui."}
+            </h1>
+
+            <p>
+              {modoCadastro
+                ? "Comece a organizar sua vida financeira com o Finapp."
+                : "Entre para acompanhar sua vida financeira."}
+            </p>
           </div>
 
-          <form className="login-formulario" onSubmit={entrar}>
+          <form
+            className="login-formulario"
+            onSubmit={modoCadastro ? cadastrar : entrar}
+          >
             <label htmlFor="email">E-mail</label>
             <input
               id="email"
@@ -206,17 +263,59 @@ function App() {
             <input
               id="senha"
               type="password"
-              autoComplete="current-password"
-              placeholder="Sua senha"
+              autoComplete={modoCadastro ? "new-password" : "current-password"}
+              placeholder={modoCadastro ? "Crie uma senha" : "Sua senha"}
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               required
             />
 
-            {mensagem && <p className="mensagem-erro">{mensagem}</p>}
+            {modoCadastro && (
+              <>
+                <label htmlFor="confirmarSenha">Confirmar senha</label>
+                <input
+                  id="confirmarSenha"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Digite a senha novamente"
+                  value={confirmarSenha}
+                  onChange={(e) => setConfirmarSenha(e.target.value)}
+                  required
+                />
+              </>
+            )}
 
-            <button className="botao-primario login-botao" disabled={carregando}>
-              Entrar na minha conta
+            {mensagem && (
+              <p className="login-mensagem" role="status">
+                {mensagem}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="botao-primario login-botao"
+              disabled={carregando}
+            >
+              {carregando
+                ? "Aguarde..."
+                : modoCadastro
+                  ? "Criar minha conta"
+                  : "Entrar na minha conta"}
+            </button>
+           
+            <button
+              type="button"
+              className="login-alternar"
+              onClick={() => {
+                setModoCadastro((atual) => !atual);
+                setSenha("");
+                setConfirmarSenha("");
+                setMensagem("");
+              }}
+            >
+              {modoCadastro
+                ? "Já tem uma conta? Entrar"
+                : "Ainda não tem conta? Criar conta"}
             </button>
           </form>
 
@@ -241,27 +340,42 @@ function App() {
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
+      {menuMobileAberto && (
+        <button
+          type="button"
+          className="menu-overlay"
+          aria-label="Fechar menu"
+          onClick={() => setMenuMobileAberto(false)}
+        />
+      )}
+
+      <aside
+        className={`sidebar ${menuMobileAberto ? "sidebar-mobile-aberta" : ""}`}
+      >
         <a className="marca marca-sidebar" href="#" aria-label="Finapp início">
           <span className="marca-simbolo">f.</span>
           <span>finapp</span>
         </a>
 
+        
         <div className="menu-grupo">
-
           {[
             { nome: "Início", simbolo: "⌂" },
             { nome: "Transações", simbolo: "↔" },
             { nome: "Contas", simbolo: "▤" },
             { nome: "Categorias", simbolo: "◷" },
             { nome: "Planejamento", simbolo: "⌁" },
+            { nome: "Cartões", simbolo: "▣" },
           ].map((item) => (
             <button
               key={item.nome}
               className={`menu-item ${
                 menuAtivo === item.nome ? "menu-item-ativo" : ""
               }`}
-              onClick={() => setMenuAtivo(item.nome)}
+              onClick={() => {
+                setMenuAtivo(item.nome);
+                setMenuMobileAberto(false);
+              }}
             >
               <span className="menu-simbolo" aria-hidden="true">
                 {item.simbolo}
@@ -294,7 +408,10 @@ function App() {
             className={`menu-item ${
               menuAtivo === "Configurações" ? "menu-item-ativo" : ""
             }`}
-            onClick={() => setMenuAtivo("Configurações")}
+            onClick={() => {
+              setMenuAtivo("Configurações");
+              setMenuMobileAberto(false);
+            }}
           >
             <span className="menu-simbolo" aria-hidden="true">⚙</span>
             Configurações
@@ -309,6 +426,18 @@ function App() {
 
       <main className="conteudo">
         <header className="topo">
+          <button
+            type="button"
+            className="botao-menu-mobile"
+            aria-label={menuMobileAberto ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menuMobileAberto}
+            onClick={() => setMenuMobileAberto((aberto) => !aberto)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
           <div className="caminho">
             <span>Finanças</span>
             <span className="caminho-separador">/</span>
@@ -325,6 +454,35 @@ function App() {
           </div>
         </header>
 
+        
+        {menuAtivo === "Cartões" ? (
+          <Cartoes token={sessao.access_token} />
+        ) : menuAtivo !== "Início" ? (
+          <section
+            style={{
+              padding: "28px",
+              marginTop: "24px",
+              background: "#fff",
+              border: "1px solid #DFE6F1",
+              borderRadius: "18px",
+            }}
+          >
+            <span className="sobretitulo">FINAPP / SUA GESTÃO</span>
+            <h1 style={{ marginTop: "10px" }}>{menuAtivo}</h1>
+            <p style={{ color: "#596A83", lineHeight: 1.7 }}>
+              Esta seção está sendo preparada. Suas funcionalidades serão
+              conectadas às rotas disponíveis na API do Finapp.
+            </p>
+            <button
+              className="botao-primario"
+              onClick={() => setMenuAtivo("Início")}
+            >
+              Voltar ao início
+            </button>
+          </section>
+        ) : (
+          <>
+        
         <section className="pagina-cabecalho">
           <div>
             <span className="sobretitulo">SEU ESPAÇO FINANCEIRO</span>
@@ -506,6 +664,8 @@ function App() {
           <span>Finapp</span>
           <span>Suas finanças no controle.</span>
         </footer>
+          </>
+        )}
       </main>
     </div>
   );
